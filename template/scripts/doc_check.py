@@ -19,7 +19,7 @@ LINE_LIMITS = {"docs/project.md": 300, "docs/architecture.md": 200,
 PLACEHOLDER_HASH = "sha256:" + "0" * 64
 # 配布元が `--print-hashes` の出力で更新する。
 EXPECTED_HASHES = {
-    "docs/standards/design-and-documentation.md": "sha256:fe029e3e78a51267581142aaea61445d2d1220e496436332f5377d463c36d5b5",
+    "docs/standards/design-and-documentation.md": "sha256:67e180949db93f7d8d81a3cb717f68700ba145db21cc9807fe1838ed26d55348",
     "docs/standards/mock-driven-development.md": "sha256:1ce814a3650d2e43ae7ec65f9cd2fb4a057a64018af8f3a691c72345a1af7cc4",
     "docs/standards/testing.md": "sha256:1ae34ea7350ab3bd75b054303e8c8bb492b3b091c2a902b36a38f70e452eb9fc",
 }
