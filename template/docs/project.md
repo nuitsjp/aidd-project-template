@@ -11,6 +11,8 @@
 | 今回の対象 | {{SCOPE}} |
 | 今回の対象外 | {{NON_GOALS}} |
 
+画面がある場合は [画面案の手順](standards/mock-driven-development.md#preview) に従い、ここに製品の `ui-preview.html` へのリンクを置きます。
+
 ## 2. 制約・品質要求・受け入れ条件
 
 {{CONSTRAINTS_AND_ACCEPTANCE}}
@@ -20,11 +22,11 @@
 <a id="usecases"></a>
 ## 3. ユースケース一覧
 
-ユースケースの本文は `usecases/<名称>/` に置き、文書構造は [作成用スキル](../.agents/skills/usecase-docs/SKILL.md)、単位・分割・モック適用と案の記載・確認は [モック標準](standards/mock-driven-development.md#discussion) に従います。未着手のユースケースは下表に名称だけを置きます。
+ユースケースの本文は `usecases/<名称>/` に置き、文書構造は [作成用スキル](../.agents/skills/usecase-docs/SKILL.md)、単位・分割・モック適用と案の記載・確認は [モック標準](standards/mock-driven-development.md#discussion) に従います。画面案が固まってから（UI がない場合は入出力の整理後に）下表を記入します。未着手は名称のみでも構いません。画面案がある場合は「画面」列に該当箇所へのリンクを置き、不要なら列ごと除きます。
 
-| ユースケース | 主アクター | 目的 | 実装順序 | 実現パターン | モック適用 |
-| --- | --- | --- | --- | --- | --- |
-| {{USE_CASE_NAME}} | {{ACTOR}} | {{GOAL}} | 1 | [UCP-1](design/UCP-1.md) | 対象 |
+| ユースケース | 主アクター | 目的 | 実装順序 | 実現パターン | モック適用 | 画面 |
+| --- | --- | --- | --- | --- | --- | --- |
+| {{USE_CASE_NAME}} | {{ACTOR}} | {{GOAL}} | 1 | [UCP-1](design/UCP-1.md) | {{MOCK_REQUIRED}} | {{PREVIEW_LINKS}} |
 
 <a id="design"></a>
 ## 4. 確認した事実

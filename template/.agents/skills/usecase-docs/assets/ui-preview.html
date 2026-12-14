@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>メモの保存｜画面案の例</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f2f5f8; color: #183247; font: 1rem/1.65 system-ui, sans-serif }
+    main { max-width: 68rem; margin: auto; padding: clamp(1rem, 4vw, 3rem) }
+    h1, h2, p { margin: 0 }
+    h1 { font-size: clamp(1.4rem, 4vw, 2rem) }
+    h2 { font-size: 1.15rem }
+    p { color: #44596b }
+    a { color: #07579f; text-underline-offset: .2em }
+    a:focus-visible { outline: .2rem solid #aa4b00; outline-offset: .2rem }
+    nav, footer { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center }
+    nav { margin: 1.5rem 0 }
+    nav a { font-weight: 600 }
+    .screens { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)) }
+    section { display: flex; flex-direction: column; gap: 1rem; background: white; padding: 1.35rem; border: 1px solid #cbd5df; border-radius: .75rem; scroll-margin: 1rem }
+    section:target { outline: .2rem solid #0969bd }
+    small { color: #516779; font-weight: 600; letter-spacing: .05em }
+    .field, .notice { display: block; padding: .6rem .8rem; border: 1px solid #b5c3cf; border-radius: .35rem }
+    .error { background: #fff1ec; color: #982f0a; border-color: #f0bba6 }
+    .success { background: #e2f6ee; color: #135c47; border-color: #9bd2c1 }
+    footer { padding-top: .7rem; margin-top: auto; border-top: 1px solid #e1e7ee }
+    .primary { display: inline-block; padding: .45rem .85rem; border-radius: .4rem; background: #115f9e; color: white; text-decoration: none }
+  </style>
+</head>
+<body>
+  <!-- 製品側で、以下の架空例を対象の全画面・状態・導線に置き換える。ページ内リンクだけで遷移する。 -->
+  <main id="overview">
+    <small>画面案の例　/　架空データ</small>
+    <h1>メモを保存する</h1>
+    <p>リンクを選ぶと移動先を青枠で示します。入力・保存は行いません。</p>
+    <nav aria-label="画面一覧">
+      <a href="#list">01 一覧</a>
+      <a href="#edit">02 新規作成</a>
+      <a href="#invalid">03 入力エラー</a>
+      <a href="#saved">04 保存後</a>
+    </nav>
+    <div class="screens">
+      <section id="list">
+        <small>01　一覧 / 0 件</small>
+        <h2>マイメモ</h2>
+        <p>メモはまだありません。</p>
+        <footer><a class="primary" href="#edit">新規作成</a><a href="#overview">画面一覧へ</a></footer>
+      </section>
+      <section id="edit">
+        <small>02　新規作成 / 入力例</small>
+        <h2>新しいメモ</h2>
+        <div>タイトル<span class="field">図書館で借りる本</span></div>
+        <div>本文<span class="field">星座の図鑑を探す</span></div>
+        <footer>
+          <a class="primary" href="#saved">保存</a>
+          <a href="#invalid">タイトルが空の場合</a>
+          <a href="#list">キャンセル</a>
+        </footer>
+      </section>
+      <section id="invalid">
+        <small>03　新規作成 / 入力エラー</small>
+        <h2>新しいメモ</h2>
+        <div>タイトル<span class="field error">タイトルを入力してください。</span></div>
+        <div>本文<span class="field">星座の図鑑を探す</span></div>
+        <footer><a class="primary" href="#edit">タイトルを補う</a><a href="#list">キャンセル</a></footer>
+      </section>
+      <section id="saved">
+        <small>04　一覧 / 1 件</small>
+        <h2>マイメモ</h2>
+        <p class="notice success">保存しました。</p>
+        <div><strong>図書館で借りる本</strong><p>星座の図鑑を探す</p></div>
+        <footer><a href="#list">例を最初から見る</a><a href="#overview">画面一覧へ</a></footer>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

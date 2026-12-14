@@ -211,7 +211,8 @@ class InitTemplateTests(unittest.TestCase):
                              "docs/standards/testing.md",
                              ".agents/skills/usecase-docs/SKILL.md",
                              ".agents/skills/usecase-docs/assets/usecase.md",
-                             ".agents/skills/usecase-docs/assets/scenario.md"):
+                             ".agents/skills/usecase-docs/assets/scenario.md",
+                             ".agents/skills/usecase-docs/assets/ui-preview.html"):
                     self.assertFalse((SOURCE / f"{kind}-template" / name).exists())
                     self.assertEqual((destination / name).read_bytes(),
                                      (SOURCE / "template" / name).read_bytes())

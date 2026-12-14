@@ -98,7 +98,7 @@ class DocCheckRegressionTests(unittest.TestCase):
         header = next(index for index, line in enumerate(lines)
                       if line.startswith("| ユースケース |"))
         lines.insert(header + 2, "| [%s](usecases/%s/README.md) | 利用者 | %s | 1 |"
-                     " [UCP-1](design/UCP-1.md) | 対象 |" % (name, quote(name), name))
+                     " [UCP-1](design/UCP-1.md) | 対象 | |" % (name, quote(name), name))
         cls.write_utf8(project, "\n".join(lines) + "\n")
         return parent
 
@@ -281,6 +281,31 @@ class DocCheckRegressionTests(unittest.TestCase):
             self.write_extra(root, ".agents/skills/usecase-docs/SKILL.md", "# スキル\n\n[不足](missing.md)")
 
         self.assert_checker_ng(skill, "SKILL.md", "リンク先が存在しない")
+
+    def test_preview_seed_is_navigable_before_usecases_exist(self):
+        def change(root):
+            seed = root / ".agents/skills/usecase-docs/assets/ui-preview.html"
+            shutil.copyfile(seed, root / "docs/ui-preview.html")
+            self.append(root, "docs/project.md", "[新規作成](ui-preview.html#edit)")
+
+        self.assert_checker_ok(change)
+
+    def test_preview_links_from_markdown_and_html(self):
+        def change(root):
+            self.write_extra(root, "docs/ui-preview.html",
+                             '<section id="一覧"><a href="#%E4%B8%80%E8%A6%A7">戻る</a><a href="#">先頭</a></section>')
+            self.append(root, "docs/project.md", "[一覧](ui-preview.html#%E4%B8%80%E8%A6%A7)")
+
+        self.assert_checker_ok(change)
+
+    def test_preview_detects_duplicate_and_unresolved_states(self):
+        def change(root):
+            self.write_extra(root, "docs/ui-preview.html",
+                             '<div id="edit"></div><div id="edit"><a href="#lost">保存</a></div>')
+            self.append(root, "docs/project.md", "[一覧](ui-preview.html#list)")
+
+        self.assert_checker_ng(change, "ID が重複: edit", "遷移先が存在しない: #lost",
+                               "アンカーが存在しない: ui-preview.html#list")
 
     def test_encoded_absolute_paths_are_detected(self):
         self.assert_checker_ng(lambda root: self.write_extra(root, "docs/path.md",

@@ -14,7 +14,7 @@
 | --- | --- |
 | `AGENTS.md`、`docs/standards/`、`scripts/doc_check.py`、`.agents/skills/usecase-docs/` | `template/` だけで管理し、拡張側に上書き用ファイルを置かない。採用先では同じ固定コミットから一組で更新する。技術固有の注意は既存の固有文書に記載する。 |
 | `LICENSE` | ルートだけで管理し、生成時に配置する。 |
-| `README.md`、`docs/project.md`、`docs/document-policy.md`、`docs/architecture.md`、`docs/design/`、`docs/usecases/` | 製品用ルート文書は共通版を使い、拡張のルートには生成案内の `README.md` だけを置く。参照実装の仕様・設計は各拡張の `reference/docs/` に置く。 |
+| `README.md`、`docs/project.md`、`docs/document-policy.md`、`docs/architecture.md`、`docs/ui-preview.html`（作成時）、`docs/design/`、`docs/usecases/` | 製品用ルート文書は共通版を使い、拡張のルートには生成案内の `README.md` だけを置く。参照実装の仕様・設計は各拡張の `reference/docs/` に置く。 |
 | 技術固有のコード・設定・`docs/architecture-*.md` | 各拡張の `reference/` に置き、生成時に製品ルートへアプリ一式をコピーする（`docs/` と `README.md` を除く）。`reference/` は元のまま残す。 |
 
 ルートの [docs/usecase-examples.md](docs/usecase-examples.md) は保守者向けのユースケース・シナリオの注釈付き記述例で、React 拡張の「メモを作成・編集して保存する」を転記しています。生成先には配置しません。スキルの文書構造または転記元のユースケース文書を変更した場合は、記述例と注釈も合わせて更新します。
@@ -31,9 +31,9 @@
 
 ## 変更時の確認
 
-- `python template/scripts/doc_check.py template` を実行し、全6判定が NG なく通ること。決定履歴・承認記録・検証表がなく、現在の仕様と確認手順が正本に集約されていることをレビューする。テーブル設計などの利用者確認は会話で行い、静的検査で承認済みとは判定しない。
+- `python template/scripts/doc_check.py template` を実行し、全6判定が NG なく通ること。決定履歴・承認記録・検証表がなく、現在の仕様と確認手順が正本に集約されていることをレビューする。利用者の判断を要する点だけを会話で確認し、静的検査で承認済みとは判定しない。
 - ルート README 第2節の導入手順（PowerShell と bash の両方）を一時ディレクトリで実行し、`template/` の全ファイルと LICENSE が正しく配置されること。
 - `template/` 配下の Markdown 合計行数（スクリプトと `.agents/skills/usecase-docs/assets/` の雛形を除く）が 450 行以下であること。
-- テンプレート全文に、他ユースケースへの横展開を許可する記述（「独立した機能」「先行して進め」等）が含まれていないこと。
+- テンプレート全文に、対象全体の静的な画面案と目的別の一覧を除き、未着手の他ユースケースへの実装の横展開を許可する記述（「独立した機能」「先行して進め」等）が含まれていないこと。
 - 共通側や共有生成処理を変更した場合は全拡張、拡張固有の差分を変更した場合は対象拡張の初期状態を一時ディレクトリへ生成します。隠しファイルを含む配置、拡張側の上書き、共通ファイルと LICENSE の一致、既存出力先の拒否を確認し、生成先で `python scripts/doc_check.py .` が NG なく通ることを確認します。固有文書と共通規則の整合性もレビューします。
 - 拡張の実装を変更した場合は、生成先ルートと `reference/` の双方で、Wails は `mise run verify`、React は `npm run verify`、React・.NET と WPF は `mise run verify` を実行し、実機確認の範囲と分けて報告します。WPF のネイティブ UI・配布の確認は参照実装の実行手順に従い、通常のビルド・テストと分けて報告します。共通側や生成内容・共通継承の確認は、引き続き生成先で行います（文書・生成のみの変更ではアプリ全体の検証を必須とせず、未実施の検証を明記）。

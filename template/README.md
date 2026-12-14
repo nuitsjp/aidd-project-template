@@ -2,6 +2,8 @@
 
 {{PROJECT_SUMMARY}}
 
+画面のある開発は [対象全体の静的 HTML](docs/standards/mock-driven-development.md#preview) から始め、[プロジェクト定義](docs/project.md) の目的と範囲から画面案へたどれるようにします。
+
 ## 実行・確認手順
 
 環境構築、起動、モック再現、実処理切り替え、および検証の手順は [プロジェクト定義の実行手順](docs/project.md#commands) を参照します。

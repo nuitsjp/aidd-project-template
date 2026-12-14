@@ -5,6 +5,7 @@ import hashlib
 import os
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -19,9 +20,9 @@ LINE_LIMITS = {"docs/project.md": 300, "docs/architecture.md": 200,
 PLACEHOLDER_HASH = "sha256:" + "0" * 64
 # 配布元が `--print-hashes` の出力で更新する。
 EXPECTED_HASHES = {
-    "docs/standards/design-and-documentation.md": "sha256:67e180949db93f7d8d81a3cb717f68700ba145db21cc9807fe1838ed26d55348",
-    "docs/standards/mock-driven-development.md": "sha256:1ce814a3650d2e43ae7ec65f9cd2fb4a057a64018af8f3a691c72345a1af7cc4",
-    "docs/standards/testing.md": "sha256:1ae34ea7350ab3bd75b054303e8c8bb492b3b091c2a902b36a38f70e452eb9fc",
+    "docs/standards/design-and-documentation.md": "sha256:2a96cf0f39993dd51d008e021bae2d4735071cbe8eac68e27c52727237b58dcf",
+    "docs/standards/mock-driven-development.md": "sha256:1c3a129e586a059c7162baebaaac553fb82f70e7377441816d73341d69de6fe5",
+    "docs/standards/testing.md": "sha256:edf7ff2b61b65750257457bb4ac485ab614fff8053c51e85ae2dbcf2f2f1cc80",
 }
 
 DESIGN_UCP_HEAD_RE = re.compile(r"^#\s+UCP-(\d+)\.")
@@ -126,6 +127,27 @@ def cell(header, cells, name):
     return cells[index] if index < len(cells) else ""
 
 
+class PreviewLinks(HTMLParser):
+    """静的画面案の ID とページ内リンクを集める。画面の網羅性や合意は判定しない。"""
+
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.duplicates = set()
+        self.targets = set()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        identifier = attrs.get("id")
+        if identifier:
+            if identifier in self.ids:
+                self.duplicates.add(identifier)
+            self.ids.add(identifier)
+        href = attrs.get("href") or ""
+        if tag == "a" and href.startswith("#") and len(href) > 1:
+            self.targets.add(unquote(href[1:]))
+
+
 def check_links(root, docs):
     """判定 1: リンク先のファイルとアンカーが解決できるか。"""
     if not docs:
@@ -133,6 +155,16 @@ def check_links(root, docs):
         return
     anchors = {path: anchors_of(text) for path, text in docs.items()}
     bad = []
+    preview = root / "docs" / "ui-preview.html"
+    if preview.is_file():
+        links = PreviewLinks()
+        links.feed(read_text(preview))
+        links.close()
+        anchors[preview] = links.ids
+        for duplicate in sorted(links.duplicates):
+            bad.append("docs/ui-preview.html 画面案の ID が重複: " + duplicate)
+        for missing in sorted(links.targets - links.ids):
+            bad.append("docs/ui-preview.html 画面案の遷移先が存在しない: #" + missing)
     for path, text in sorted(docs.items()):
         for lineno, line in enumerate(text.split("\n"), 1):
             for target in LINK_RE.findall(line):
@@ -147,7 +179,7 @@ def check_links(root, docs):
                     if not dest.exists():
                         bad.append("%s リンク先が存在しない: %s" % (where, target))
                         continue
-                if anchor and dest.suffix.lower() == ".md" and dest.is_file():
+                if anchor and (dest.suffix.lower() == ".md" or dest == preview) and dest.is_file():
                     if dest not in anchors:
                         anchors[dest] = anchors_of(read_text(dest))
                     if anchor not in anchors[dest]:
