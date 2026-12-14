@@ -19,6 +19,7 @@ SKILL_FILES = (
     ".agents/skills/usecase-docs/assets/usecase.md",
     ".agents/skills/usecase-docs/assets/scenario.md",
 )
+PREVIEW = ".agents/skills/usecase-docs/assets/ui-preview.html"
 
 
 class CommonUpdateTests(unittest.TestCase):
@@ -40,8 +41,10 @@ class CommonUpdateTests(unittest.TestCase):
             path = cls.repo / "template" / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(f"updated {name}\n".encode())
+        cls.eight_files = cls.snapshot("with skill")
+        (cls.repo / "template" / PREVIEW).write_bytes(f"updated {PREVIEW}\n".encode())
         cls.after = cls.snapshot("updated")
-        for name in (*MANAGED, *SKILL_FILES):
+        for name in (*MANAGED, *SKILL_FILES, PREVIEW):
             (cls.repo / "template" / name).write_bytes(f"revised {name}\n".encode())
         cls.revised = cls.snapshot("revised")
 
@@ -88,7 +91,7 @@ class CommonUpdateTests(unittest.TestCase):
         existing = self.contents()
         result = self.update()
         self.assertEqual(result.returncode, 0, result.stderr)
-        for name in (*MANAGED, *SKILL_FILES):
+        for name in (*MANAGED, *SKILL_FILES, PREVIEW):
             self.assertEqual((self.project / name).read_bytes(), f"updated {name}\n".encode())
         for name in ("docs/project.md", "app.ts"):
             self.assertEqual((self.project / name).read_bytes(), existing[name])
@@ -99,8 +102,28 @@ class CommonUpdateTests(unittest.TestCase):
         self.assertEqual(first.returncode, 0, first.stderr)
         result = self.update(before=self.after, after=self.revised)
         self.assertEqual(result.returncode, 0, result.stderr)
-        for name in (*MANAGED, *SKILL_FILES):
+        for name in (*MANAGED, *SKILL_FILES, PREVIEW):
             self.assertEqual((self.project / name).read_bytes(), f"revised {name}\n".encode())
+
+    def test_preview_is_added_without_overwriting_product_or_user_owned_asset(self):
+        existing = self.project / "docs/ui-preview.html"
+        existing.write_bytes(b"product preview")
+        seed = self.project / PREVIEW
+        for name in (*MANAGED, *SKILL_FILES):
+            path = self.project / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(f"updated {name}\n".encode())
+        seed.write_bytes(b"custom preview template")
+        before = self.contents()
+        collision = self.update(before=self.eight_files)
+        self.assertNotEqual(collision.returncode, 0)
+        self.assertIn(PREVIEW, collision.stderr)
+        self.assertEqual(self.contents(), before)
+        seed.unlink()
+        result = self.update(before=self.eight_files)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(existing.read_bytes(), b"product preview")
+        self.assertEqual(seed.read_bytes(), f"updated {PREVIEW}\n".encode())
 
     def test_new_skill_file_collision_rejects_entire_update(self):
         path = self.project / SKILL_FILES[-1]

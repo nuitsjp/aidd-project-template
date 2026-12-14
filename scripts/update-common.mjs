@@ -13,6 +13,7 @@ const files = [
   '.agents/skills/usecase-docs/SKILL.md',
   '.agents/skills/usecase-docs/assets/usecase.md',
   '.agents/skills/usecase-docs/assets/scenario.md',
+  '.agents/skills/usecase-docs/assets/ui-preview.html',
 ];
 const normalize = text => text.replaceAll('\r\n', '\n');
 function contains(parent, child) {
